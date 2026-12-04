@@ -24,10 +24,38 @@ pip install pdfplumber
 | Archivo | Descripción |
 |---|---|
 | `ejercicio3_automotriz.py` | Implementación completa del agente (~490 líneas) |
+| `algoritmo_genetico_mochila.py` | Demostración paso a paso de un algoritmo genético para el problema de la mochila |
+| `algoritmo_genetico_ui.html` | Interfaz web interactiva del algoritmo genético |
 | `modelo_bdi_automotriz.puml` | Diagrama PlantUML de la ontología BDI |
 | `ciclo_bdi_automotriz.puml` | Diagrama PlantUML del ciclo de razonamiento |
 | `arquitectura_agente.puml` | Diagrama PlantUML de la arquitectura de componentes |
 | `README.md` | Este archivo |
+
+---
+
+## Demostración de algoritmo genético
+
+El proyecto incluye un ejemplo independiente que busca una combinación de objetos de máximo valor sin superar el peso de una mochila:
+
+```bash
+python algoritmo_genetico_mochila.py
+```
+
+La población se representa con cromosomas (listas de `0` y `1` en el mismo orden de la tabla de objetos). En cada generación, el programa:
+
+1. Ordena y muestra las configuraciones por aptitud, incluyendo sus objetos, peso y valor.
+2. Espera que presiones **Enter** para avanzar.
+3. Explica la selección por torneo, qué padres se eligen y dónde se cruzan sus cromosomas.
+4. Muestra los hijos antes y después de la mutación, conserva la mejor solución (elitismo) y ordena la nueva población.
+5. Al final, informa la mejor combinación encontrada y su peso y valor.
+
+Los datos del ejemplo y la semilla aleatoria son fijos para que el recorrido sea reproducible. Una solución que exceda la capacidad recibe aptitud cero. Con este ejemplo, encuentra una combinación de valor **28** y peso **8 kg** (el óptimo para estos objetos). El algoritmo genético es heurístico: en problemas generales reporta la mejor solución que encontró, pero no garantiza el óptimo global.
+
+### Interfaz visual
+
+Abre `algoritmo_genetico_ui.html` en cualquier navegador moderno (por ejemplo, con doble clic desde el Explorador de archivos). No requiere instalar paquetes ni iniciar un servidor.
+
+La interfaz muestra la población ordenada y la mejor mochila encontrada. Usa **Siguiente generación** y **Anterior** para inspeccionar el proceso paso a paso, o **Reproducir** para avanzar automáticamente. Puedes cambiar la capacidad, el número de generaciones y la probabilidad de mutación; pulsa **Iniciar / reiniciar** para aplicar los parámetros y reiniciar la búsqueda.
 
 ---
 

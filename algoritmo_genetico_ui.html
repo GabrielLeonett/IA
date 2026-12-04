@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f1">
+  <title>Laboratorio genético · Mochila</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f5f1;
+      --surface: #fff;
+      --ink: #1c2824;
+      --muted: #75817a;
+      --line: #e8ebe6;
+      --green: #237b55;
+      --green-dark: #15583b;
+      --green-light: #e8f4ec;
+      --lime: #d3ec8b;
+      --orange: #e8a34c;
+      --red: #c56351;
+      --shadow: 0 15px 50px #1937290d;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 86% 7%, #e8f1df 0, transparent 26rem),
+        var(--paper);
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .shell { max-width: 1480px; margin: auto; padding: 27px 38px 52px; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 46px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.025em; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      color: #fff;
+      background: var(--green-dark);
+      border-radius: 12px;
+      font-size: 19px;
+    }
+
+    .top-note { color: var(--muted); font-size: 13px; }
+    .hero { max-width: 820px; margin-bottom: 32px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before { width: 7px; height: 7px; background: var(--green); border-radius: 99px; content: ""; }
+    h1 { margin: 12px 0 11px; font-size: clamp(32px, 5vw, 53px); letter-spacing: -.055em; line-height: 1.03; }
+    .hero p { max-width: 680px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(255px, 300px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel, .card {
+      background: var(--surface);
+      border: 1px solid #e8ebe5;
+      border-radius: 17px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel { padding: 22px; }
+    .panel-title, .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .panel-title { margin-bottom: 6px; font-size: 15px; font-weight: 760; }
+    .section-hint { margin: 0 0 21px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .field { display: grid; gap: 7px; margin: 15px 0; }
+    .field-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; }
+    .field-label span:last-child { color: var(--muted); font-size: 11px; font-weight: 500; }
+    input[type="number"] {
+      width: 100%;
+      min-height: 41px;
+      padding: 0 11px;
+      color: var(--ink);
+      background: #fbfcfa;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+    }
+
+    input[type="number"]:focus { border-color: #81ad91; box-shadow: 0 0 0 3px #237b5514; }
+
+    .item-list { display: grid; gap: 0; margin: 10px 0 17px; }
+    .item-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f1ed;
+      font-size: 12px;
+    }
+    .item-row:last-child { border-bottom: 0; }
+    .item-name { display: flex; min-width: 0; align-items: center; gap: 8px; font-weight: 650; }
+    .item-icon { font-size: 15px; }
+    .item-meta { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .primary, .secondary, .icon-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 750;
+      transition: transform .15s, background .15s, opacity .15s;
+    }
+    .primary { width: 100%; color: #fff; background: var(--green-dark); }
+    .primary:hover:not(:disabled) { background: #104a31; transform: translateY(-1px); }
+    .secondary { color: var(--green-dark); background: var(--green-light); }
+    .secondary:hover:not(:disabled) { background: #dcefe1; }
+    .icon-button { min-width: 42px; padding: 0 11px; color: #536159; background: #f4f6f2; }
+    button:disabled { cursor: not-allowed; opacity: .43; }
+
+    .main-column { display: grid; gap: 18px; min-width: 0; }
+    .dashboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .stat {
+      min-height: 105px;
+      padding: 17px 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 650; }
+    .stat-value { display: flex; align-items: baseline; gap: 5px; margin-top: 12px; font-size: 27px; font-weight: 780; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+    .stat-unit { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+    .progress-track { height: 5px; overflow: hidden; margin-top: 11px; background: #edf0ea; border-radius: 99px; }
+    .progress-fill { width: 0; height: 100%; background: var(--green); border-radius: inherit; transition: width .25s; }
+
+    .card { min-width: 0; padding: 21px 22px; }
+    .card-heading { margin-bottom: 17px; }
+    .card-heading h2 { margin: 0; font-size: 14px; letter-spacing: -.015em; }
+    .card-subtitle { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; color: var(--green-dark); background: var(--green-light); border-radius: 99px; font-size: 10px; font-weight: 760; white-space: nowrap; }
+    .badge-dot { width: 6px; height: 6px; background: var(--green); border-radius: 99px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .controls .spacer { flex: 1; }
+
+    .population-list { display: grid; gap: 9px; }
+    .individual {
+      display: grid;
+      grid-template-columns: 35px minmax(145px, 1.25fr) minmax(135px, 1fr) minmax(100px, .7fr) 70px;
+      gap: 12px;
+      align-items: center;
+      min-height: 59px;
+      padding: 9px 12px;
+      background: #fcfcfa;
+      border: 1px solid #eef0eb;
+      border-radius: 11px;
+    }
+    .individual.best { background: #f1f8f2; border-color: #d8eadc; }
+    .rank { color: #89938b; font-size: 11px; font-weight: 750; }
+    .chromosome { display: flex; flex-wrap: wrap; gap: 4px; }
+    .gene {
+      display: grid;
+      width: 23px;
+      height: 23px;
+      place-items: center;
+      color: #647168;
+      background: #eef0eb;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 760;
+    }
+    .gene.on { color: #fff; background: var(--green); }
+    .chosen { overflow: hidden; color: #536159; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .fitness { color: var(--ink); font-size: 11px; font-weight: 720; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .status { justify-self: end; color: var(--green); font-size: 10px; font-weight: 740; white-space: nowrap; }
+    .status.invalid { color: var(--red); }
+
+    .steps { display: grid; gap: 11px; }
+    .step {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 11px;
+      align-items: start;
+    }
+    .step-number {
+      display: grid;
+      width: 27px;
+      height: 27px;
+      place-items: center;
+      color: var(--green-dark);
+      background: var(--green-light);
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .step-copy { min-width: 0; padding-top: 4px; }
+    .step-title { margin-bottom: 4px; font-size: 12px; font-weight: 750; }
+    .step-detail { color: #6b776f; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+    .gene-string { display: inline-flex; gap: 3px; vertical-align: middle; }
+    .gene-string .gene { width: 19px; height: 19px; font-size: 9px; }
+    .empty-state { padding: 27px 18px; color: var(--muted); background: #fafbf8; border: 1px dashed #dfe5dd; border-radius: 11px; font-size: 12px; line-height: 1.7; text-align: center; }
+    .best-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px;
+      background: linear-gradient(110deg, #eff8ed, #f8faef);
+      border: 1px solid #e1ecd9;
+      border-radius: 12px;
+    }
+    .best-banner strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .best-banner span { color: #68756c; font-size: 11px; line-height: 1.6; }
+    .best-score { color: var(--green-dark) !important; font-size: 22px !important; font-weight: 800; white-space: nowrap; }
+    .footnote { margin: 2px 3px 0; color: #839087; font-size: 10px; line-height: 1.6; }
+
+    @media (max-width: 1000px) {
+      .shell { padding-right: 22px; padding-left: 22px; }
+      .workspace { grid-template-columns: 255px minmax(0, 1fr); gap: 15px; }
+      .dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .individual { grid-template-columns: 25px minmax(123px, 1.1fr) minmax(90px, .8fr) 61px; gap: 8px; }
+      .chosen { display: none; }
+    }
+
+    @media (max-width: 700px) {
+      .shell { padding: 19px 15px 34px; }
+      .topbar { margin-bottom: 31px; }
+      .top-note { max-width: 130px; font-size: 11px; text-align: right; }
+      .hero { margin-bottom: 23px; }
+      .hero p { font-size: 13px; }
+      .workspace { grid-template-columns: 1fr; }
+      .panel { order: 2; }
+      .main-column { order: 1; }
+      .dashboard { gap: 8px; }
+      .stat { min-height: 89px; padding: 13px; }
+      .stat-value { margin-top: 10px; font-size: 23px; }
+      .card { padding: 17px 14px; }
+      .individual { grid-template-columns: 21px minmax(109px, 1fr) 80px 55px; gap: 7px; padding: 8px; }
+      .gene { width: 19px; height: 21px; }
+      .fitness { font-size: 10px; }
+      .status { font-size: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">⌘</span><span>GenLab <span style="color:#7b877e;font-weight:550">/ IA visual</span></span></div>
+      <span class="top-note">Una búsqueda evolutiva, a tu ritmo</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <span class="eyebrow">Laboratorio interactivo · problema de mochila</span>
+        <h1 id="page-title">La mejor combinación,<br>generación a generación.</h1>
+        <p>Observa cómo una población de soluciones aprende a cargar más valor sin pasarse del peso permitido. Cada cromosoma es una configuración distinta de objetos.</p>
+      </section>
+
+      <div class="workspace">
+        <aside class="panel" aria-labelledby="settings-title">
+          <div class="panel-title" id="settings-title">Configura la búsqueda</div>
+          <p class="section-hint">Ajusta los parámetros y vuelve a iniciar para comparar recorridos.</p>
+
+          <label class="field" for="capacity">
+            <span class="field-label">Capacidad de mochila <span>kilogramos</span></span>
+            <input id="capacity" type="number" min="1" max="40" step="1" value="8">
+          </label>
+          <label class="field" for="generations">
+            <span class="field-label">Número de generaciones <span>máximo 50</span></span>
+            <input id="generations" type="number" min="1" max="50" step="1" value="12">
+          </label>
+          <label class="field" for="mutation">
+            <span class="field-label">Probabilidad de mutación <span>por gen (%)</span></span>
+            <input id="mutation" type="number" min="0" max="100" step="1" value="10">
+          </label>
+
+          <div class="field-label" style="margin-top:24px"><span>Objetos disponibles</span><span>peso · valor</span></div>
+          <div class="item-list" id="item-list"></div>
+          <button class="primary" id="restart">↻ &nbsp; Iniciar / reiniciar</button>
+          <p class="footnote" style="margin-top:12px">El cromosoma usa 1 para llevar el objeto y 0 para dejarlo. La aptitud considera el valor y penaliza combinaciones que exceden el peso.</p>
+        </aside>
+
+        <section class="main-column" aria-label="Evolución del algoritmo">
+          <div class="dashboard" aria-label="Resumen de la búsqueda">
+            <article class="stat">
+              <div class="stat-label">Generación actual</div>
+              <div class="stat-value"><span id="generation-stat">0</span><span class="stat-unit" id="generation-total">/ 12</span></div>
+              <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+            </article>
+            <article class="stat">
+              <div class="stat-label">Mejor valor</div>
+              <div class="stat-value"><span id="value-stat">—</span><span class="stat-unit">pts</span></div>
+            </article>
+            <article class="stat">
+              <div class="stat-label">Peso de la mejor solución</div>
+              <div class="stat-value"><span id="weight-stat">—</span><span class="stat-unit">kg</span></div>
+            </article>
+            <article class="stat">
+              <div class="stat-label">Estado</div>
+              <div class="stat-value" style="font-size:17px"><span id="state-stat">Lista</span></div>
+            </article>
+          </div>
+
+          <section class="card" aria-labelledby="population-title">
+            <div class="card-heading">
+              <div>
+                <h2 id="population-title">La población</h2>
+                <div class="card-subtitle">Soluciones ordenadas por aptitud · cada gen representa un objeto</div>
+              </div>
+              <span class="badge"><span class="badge-dot"></span><span id="population-count">8 individuos</span></span>
+            </div>
+            <div class="population-list" id="population" aria-live="polite"></div>
+          </section>
+
+          <section class="card" aria-labelledby="steps-title">
+            <div class="card-heading">
+              <div>
+                <h2 id="steps-title">Qué ocurrió en este paso</h2>
+                <div class="card-subtitle" id="steps-subtitle">La primera generación es la población inicial.</div>
+              </div>
+              <span class="badge" id="phase-badge">Inicio</span>
+            </div>
+            <div class="steps" id="steps" aria-live="polite"></div>
+          </section>
+
+          <section class="card" aria-labelledby="best-title">
+            <div class="card-heading">
+              <div>
+                <h2 id="best-title">Mejor solución encontrada</h2>
+                <div class="card-subtitle">La élite se conserva para no perder la mejor configuración.</div>
+              </div>
+              <span class="badge">Élite</span>
+            </div>
+            <div class="best-banner" id="best-banner"></div>
+          </section>
+
+          <div class="controls" aria-label="Controles de reproducción">
+            <button class="icon-button" id="back" aria-label="Volver una generación">← Anterior</button>
+            <button class="primary" id="next" style="width:auto">Siguiente generación &nbsp; →</button>
+            <button class="secondary" id="play">▶ &nbsp; Reproducir</button>
+            <span class="spacer"></span>
+            <span class="footnote">La reproducción avanza automáticamente.</span>
+          </div>
+          <p class="footnote">El algoritmo genético es una heurística: puede encontrar una solución excelente, pero no garantiza el óptimo global para cualquier problema.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    const ITEMS = [
+      { name: "Laptop", icon: "💻", weight: 3, value: 9 },
+      { name: "Cámara", icon: "📷", weight: 2, value: 7 },
+      { name: "Agua", icon: "💧", weight: 2, value: 5 },
+      { name: "Comida", icon: "🍎", weight: 1, value: 4 },
+      { name: "Chaqueta", icon: "🧥", weight: 2, value: 6 },
+      { name: "Botiquín", icon: "🩹", weight: 1, value: 5 },
+      { name: "Linterna", icon: "🔦", weight: 1, value: 3 }
+    ];
+    const POPULATION_SIZE = 8;
+    const RANDOM_SEED = 4;
+    let capacity = 8;
+    let generations = 12;
+    let mutationRate = 0.1;
+    let currentGeneration = 0;
+    let history = [];
+    let random;
+    let playTimer = null;
+
+    const $ = (selector) => document.querySelector(selector);
+
+    function seededRandom(seed) {
+      let state = seed >>> 0;
+      return () => {
+        state += 0x6D2B79F5;
+        let value = state;
+        value = Math.imul(value ^ (value >>> 15), value | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function weightOf(chromosome) {
+      return chromosome.reduce((sum, gene, index) => sum + gene * ITEMS[index].weight, 0);
+    }
+
+    function valueOf(chromosome) {
+      return chromosome.reduce((sum, gene, index) => sum + gene * ITEMS[index].value, 0);
+    }
+
+    function feasible(chromosome) {
+      return weightOf(chromosome) <= capacity;
+    }
+
+    function fitness(chromosome) {
+      return feasible(chromosome) ? valueOf(chromosome) : 0;
+    }
+
+    function sortPopulation(population) {
+      return [...population].sort((a, b) =>
+        Number(feasible(b)) - Number(feasible(a)) ||
+        fitness(b) - fitness(a) ||
+        weightOf(a) - weightOf(b)
+      );
+    }
+
+    function chosenItems(chromosome) {
+      return chromosome
+        .map((gene, index) => gene ? ITEMS[index].name : null)
+        .filter(Boolean);
+    }
+
+    function createInitialPopulation() {
+      return [
+        Array(ITEMS.length).fill(0),
+        ...Array.from({ length: POPULATION_SIZE - 1 }, () =>
+          ITEMS.map(() => random() < 0.5 ? 1 : 0)
+        )
+      ];
+    }
+
+    function selectParent(population) {
+      const candidates = new Set();
+      while (candidates.size < 3) candidates.add(Math.floor(random() * population.length));
+      const indexes = [...candidates];
+      return indexes.map(index => population[index]).sort((a, b) =>
+        Number(feasible(b)) - Number(feasible(a)) ||
+        fitness(b) - fitness(a) ||
+        weightOf(a) - weightOf(b)
+      )[0];
+    }
+
+    function crossover(population) {
+      const sorted = sortPopulation(population);
+      const elite = [...sorted[0]];
+      const next = [elite];
+      const events = [{
+        type: "elite",
+        chromosome: [...elite],
+        value: valueOf(elite),
+        weight: weightOf(elite)
+      }];
+
+      while (next.length < POPULATION_SIZE) {
+        const parentA = selectParent(population);
+        const parentB = selectParent(population);
+        const cut = 1 + Math.floor(random() * (ITEMS.length - 1));
+        const beforeA = [...parentA.slice(0, cut), ...parentB.slice(cut)];
+        const beforeB = [...parentB.slice(0, cut), ...parentA.slice(cut)];
+        const childA = mutate(beforeA);
+        next.push(childA.chromosome);
+        let childB = null;
+        if (next.length < POPULATION_SIZE) {
+          childB = mutate(beforeB);
+          next.push(childB.chromosome);
+        }
+        events.push({
+          type: "crossover",
+          parentA: [...parentA],
+          parentB: [...parentB],
+          cut,
+          beforeA,
+          beforeB,
+          childA,
+          childB
+        });
+      }
+
+      return { population: next, events };
+    }
+
+    function mutate(chromosome) {
+      const result = [...chromosome];
+      const changes = [];
+      result.forEach((gene, index) => {
+        if (random() < mutationRate) {
+          result[index] = 1 - gene;
+          changes.push({ index, from: gene, to: result[index] });
+        }
+      });
+      return { chromosome: result, changes };
+    }
+
+    function geneMarkup(chromosome, numbered = false) {
+      return `<span class="chromosome" aria-label="${chromosome.join(", ")}">${chromosome.map((gene, index) =>
+        `<span class="gene ${gene ? "on" : ""}"${numbered ? ` title="${index}: ${ITEMS[index].name}"` : ""}>${gene}</span>`
+      ).join("")}</span>`;
+    }
+
+    function renderItems() {
+      $("#item-list").innerHTML = ITEMS.map(item =>
+        `<div class="item-row"><span class="item-name"><span class="item-icon" aria-hidden="true">${item.icon}</span>${item.name}</span><span class="item-meta">${item.weight} kg</span><span class="item-meta">${item.value} pts</span></div>`
+      ).join("");
+    }
+
+    function renderPopulation(population) {
+      const sorted = sortPopulation(population);
+      $("#population-count").textContent = `${sorted.length} individuos`;
+      $("#population").innerHTML = sorted.map((chromosome, index) => {
+        const valid = feasible(chromosome);
+        const items = chosenItems(chromosome);
+        return `<div class="individual ${index === 0 ? "best" : ""}">
+          <span class="rank">${String(index + 1).padStart(2, "0")}</span>
+          ${geneMarkup(chromosome, true)}
+          <span class="chosen" title="${items.join(", ") || "Ninguno"}">${items.join(", ") || "Ninguno"}</span>
+          <span class="fitness">${valueOf(chromosome)} pts · ${weightOf(chromosome)}/${capacity} kg</span>
+          <span class="status ${valid ? "" : "invalid"}">${valid ? (index === 0 ? "★ Mejor" : "Factible") : "Excede"}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function renderMutation(changes) {
+      if (!changes.length) return "Sin cambios; se conserva el cromosoma del cruce.";
+      return changes.map(change =>
+        `${ITEMS[change.index].name}: ${change.from} → ${change.to}`
+      ).join(" · ");
+    }
+
+    function renderSteps(events) {
+      if (!events.length) {
+        $("#phase-badge").textContent = "Inicio";
+        $("#steps-subtitle").textContent = "La primera generación es la población inicial.";
+        $("#steps").innerHTML = `<div class="empty-state">Cada fila es una posible mochila.<br>El verde indica que el objeto forma parte de esa solución.<br><br>Pulsa <strong>Siguiente generación</strong> para elegir padres, cruzarlos y mutar sus hijos.</div>`;
+        return;
+      }
+
+      $("#phase-badge").textContent = "Selección · cruce · mutación";
+      $("#steps-subtitle").textContent = `Operaciones que construyeron la generación ${currentGeneration}.`;
+      const elite = events[0];
+      const sections = [{
+        number: "★",
+        title: "Elitismo: la mejor se conserva",
+        detail: `${geneMarkup(elite.chromosome)} &nbsp; Valor ${elite.value} pts · peso ${elite.weight} kg`
+      }];
+
+      let crossNumber = 0;
+      events.slice(1).forEach(event => {
+        crossNumber += 1;
+        const parentA = geneMarkup(event.parentA);
+        const parentB = geneMarkup(event.parentB);
+        const childA = geneMarkup(event.childA.chromosome);
+        const childB = event.childB ? geneMarkup(event.childB.chromosome) : "";
+        sections.push({
+          number: String(crossNumber).padStart(2, "0"),
+          title: `Cruce ${crossNumber}: dos padres generan descendencia`,
+          detail: `Padre A ${parentA} Padre B ${parentB}<br>
+            Corte tras la posición ${event.cut}. Hijo A antes ${geneMarkup(event.beforeA)} → después ${childA}<br>
+            Mutación A: ${renderMutation(event.childA.changes)}<br>
+            ${event.childB ? `Hijo B antes ${geneMarkup(event.beforeB)} → después ${childB}<br>Mutación B: ${renderMutation(event.childB.changes)}` : "El segundo hijo no fue necesario para completar esta población."}`
+        });
+      });
+
+      $("#steps").innerHTML = sections.map(section =>
+        `<div class="step"><span class="step-number">${section.number}</span><div class="step-copy"><div class="step-title">${section.title}</div><div class="step-detail">${section.detail}</div></div></div>`
+      ).join("");
+    }
+
+    function updateSummary(population) {
+      const best = sortPopulation(population)[0];
+      $("#generation-stat").textContent = currentGeneration;
+      $("#generation-total").textContent = `/ ${generations}`;
+      $("#value-stat").textContent = valueOf(best);
+      $("#weight-stat").textContent = weightOf(best);
+      $("#state-stat").textContent = currentGeneration >= generations ? "Finalizada" : "En curso";
+      $("#progress").style.width = `${(currentGeneration / generations) * 100}%`;
+      $("#back").disabled = currentGeneration === 0 || playTimer !== null;
+      $("#next").disabled = currentGeneration >= generations || playTimer !== null;
+      $("#play").disabled = currentGeneration >= generations && playTimer === null;
+      $("#play").innerHTML = playTimer === null ? "▶ &nbsp; Reproducir" : "Ⅱ &nbsp; Pausar";
+
+      const selected = chosenItems(best);
+      $("#best-banner").innerHTML = `<div><strong>${selected.join(" · ") || "Ningún objeto seleccionado"}</strong><span>${geneMarkup(best)}<br>Peso ${weightOf(best)} de ${capacity} kg · aptitud ${fitness(best)}${feasible(best) ? " · solución factible" : " · supera la capacidad"}</span></div><span class="best-score">${valueOf(best)}<small style="font-size:11px;font-weight:650"> pts</small></span>`;
+    }
+
+    function render() {
+      const state = history[currentGeneration];
+      renderPopulation(state.population);
+      renderSteps(state.events);
+      updateSummary(state.population);
+    }
+
+    function stopPlayback() {
+      if (playTimer !== null) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    function advance() {
+      if (currentGeneration >= generations) {
+        stopPlayback();
+        render();
+        return;
+      }
+      if (currentGeneration < history.length - 1) {
+        currentGeneration += 1;
+        render();
+        return;
+      }
+      const next = crossover(history[currentGeneration].population);
+      history.push(next);
+      currentGeneration += 1;
+      if (currentGeneration >= generations) stopPlayback();
+      render();
+    }
+
+    function startOver() {
+      stopPlayback();
+      const rawCapacity = Number($("#capacity").value);
+      const rawGenerations = Number($("#generations").value);
+      const rawMutation = Number($("#mutation").value);
+      if (!Number.isInteger(rawCapacity) || rawCapacity < 1 || rawCapacity > 40) {
+        $("#capacity").setCustomValidity("Ingresa una capacidad entera entre 1 y 40 kg.");
+        $("#capacity").reportValidity();
+        return;
+      }
+      if (!Number.isInteger(rawGenerations) || rawGenerations < 1 || rawGenerations > 50) {
+        $("#generations").setCustomValidity("Ingresa entre 1 y 50 generaciones.");
+        $("#generations").reportValidity();
+        return;
+      }
+      if (!Number.isFinite(rawMutation) || rawMutation < 0 || rawMutation > 100) {
+        $("#mutation").setCustomValidity("Ingresa una probabilidad entre 0 y 100 %.");
+        $("#mutation").reportValidity();
+        return;
+      }
+      for (const selector of ["#capacity", "#generations", "#mutation"]) {
+        $(selector).setCustomValidity("");
+      }
+      capacity = rawCapacity;
+      generations = rawGenerations;
+      mutationRate = rawMutation / 100;
+      currentGeneration = 0;
+      random = seededRandom(RANDOM_SEED);
+      history = [{ population: createInitialPopulation(), events: [] }];
+      render();
+    }
+
+    $("#restart").addEventListener("click", startOver);
+    $("#next").addEventListener("click", advance);
+    $("#back").addEventListener("click", () => {
+      if (currentGeneration > 0) {
+        currentGeneration -= 1;
+        render();
+      }
+    });
+    $("#play").addEventListener("click", () => {
+      if (playTimer !== null) {
+        stopPlayback();
+        render();
+        return;
+      }
+      if (currentGeneration >= generations) return;
+      playTimer = setInterval(advance, 1300);
+      render();
+    });
+    for (const selector of ["#capacity", "#generations", "#mutation"]) {
+      $(selector).addEventListener("input", () => $(selector).setCustomValidity(""));
+    }
+
+    renderItems();
+    startOver();
+  </script>
+</body>
+</html>
